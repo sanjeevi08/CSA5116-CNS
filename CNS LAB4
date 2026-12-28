@@ -1,0 +1,41 @@
+
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+int main()
+{
+    char text[100], key[100];
+    char encrypted[100], decrypted[100];
+    int i, k, n;
+
+    printf("Enter plaintext: ");
+    scanf("%99s", text);
+
+    printf("Enter key: ");
+    scanf("%99s", key);
+
+    n = strlen(text);
+    k = strlen(key);
+
+    // Encryption
+    for(i = 0; i < n; i++)
+    {
+        encrypted[i] = ((toupper(text[i]) - 'A' +
+                       toupper(key[i % k]) - 'A') % 26) + 'A';
+    }
+    encrypted[i] = '\0';
+
+    // Decryption
+    for(i = 0; i < n; i++)
+    {
+        decrypted[i] = ((encrypted[i] - 'A' -
+                        (toupper(key[i % k]) - 'A') + 26) % 26) + 'A';
+    }
+    decrypted[i] = '\0';
+
+    printf("\nEncrypted Text: %s", encrypted);
+    printf("\nDecrypted Text: %s", decrypted);
+
+    return 0;
+}
