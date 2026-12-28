@@ -1,0 +1,70 @@
+
+#include <stdio.h>
+#include <string.h>
+
+int gcd(int a, int b)
+{
+    while(b != 0)
+    {
+        int temp = b;
+        b = a % b;
+        a = temp;
+    }
+    return a;
+}
+
+int main()
+{
+    char text[100], encrypted[100], decrypted[100];
+    int a, b, i, inverse = -1;
+
+    printf("Enter plaintext: ");
+    scanf("%99s", text);
+
+    printf("Enter value of a: ");
+    scanf("%d", &a);
+
+    printf("Enter value of b: ");
+    scanf("%d", &b);
+
+    a = (a % 26 + 26) % 26;
+    b = (b % 26 + 26) % 26;
+
+    // Check valid key
+    if(gcd(a, 26) != 1)
+    {
+        printf("Invalid value of a!");
+        return 0;
+    }
+
+    // Find modular inverse of a
+    for(i = 1; i < 26; i++)
+    {
+        if((a * i) % 26 == 1)
+        {
+            inverse = i;
+            break;
+        }
+    }
+
+    // Encryption
+    for(i = 0; text[i] != '\0'; i++)
+    {
+        int p = text[i] - 'A';
+        encrypted[i] = ((a * p + b) % 26) + 'A';
+    }
+    encrypted[i] = '\0';
+
+    // Decryption
+    for(i = 0; encrypted[i] != '\0'; i++)
+    {
+        int c = encrypted[i] - 'A';
+        decrypted[i] = ((inverse * (c - b + 26)) % 26) + 'A';
+    }
+    decrypted[i] = '\0';
+
+    printf("\nEncrypted Text: %s", encrypted);
+    printf("\nDecrypted Text: %s", decrypted);
+
+    return 0;
+}
