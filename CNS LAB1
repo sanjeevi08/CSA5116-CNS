@@ -1,71 +1,50 @@
+
 #include <stdio.h>
 #include <string.h>
 
 int main()
 {
-    FILE *fp;
-    char plain[1001], cipher[1001], decrypt[1001];
-    char key[] = "QWERTYUIOPASDFGHJKLZXCVBNM";
-    int pf[26] = {0}, cf[26] = {0};
-    int i, j;
+    char text[100], encrypted[100], decrypted[100];
+    int k, i;
 
-    char sample[] = "HELLOWORLDTHISISACRYPT";
-    for(i = 0; i < 1000; i++)
-        plain[i] = sample[i % strlen(sample)];
+    printf("Enter the plaintext: ");
+    scanf("%s", text);
 
-    plain[1000] = '\0';
+    printf("Enter the key (1-25): ");
+    scanf("%d", &k);
 
-    fp = fopen("plaintext.txt", "w");
-    fprintf(fp, "%s", plain);
-    fclose(fp);
+    if(k < 1 || k > 25)
+    {
+        printf("Invalid key!");
+        return 0;
+    }
 
     // Encryption
-    for(i = 0; i < 1000; i++)
+    for(i = 0; text[i] != '\0'; i++)
     {
-        cipher[i] = key[plain[i] - 'A'];
-        pf[plain[i] - 'A']++;
-        cf[cipher[i] - 'A']++;
+        if(text[i] >= 'A' && text[i] <= 'Z')
+            encrypted[i] = (text[i] - 'A' + k) % 26 + 'A';
+        else if(text[i] >= 'a' && text[i] <= 'z')
+            encrypted[i] = (text[i] - 'a' + k) % 26 + 'a';
+        else
+            encrypted[i] = text[i];
     }
-    cipher[1000] = '\0';
-
-    // Write ciphertext file
-    fp = fopen("ciphertext.txt", "w");
-    fprintf(fp, "%s", cipher);
-    fclose(fp);
+    encrypted[i] = '\0';
 
     // Decryption
-    for(i = 0; i < 1000; i++)
+    for(i = 0; encrypted[i] != '\0'; i++)
     {
-        for(j = 0; j < 26; j++)
-        {
-            if(cipher[i] == key[j])
-            {
-                decrypt[i] = 'A' + j;
-                break;
-            }
-        }
+        if(encrypted[i] >= 'A' && encrypted[i] <= 'Z')
+            decrypted[i] = (encrypted[i] - 'A' - k + 26) % 26 + 'A';
+        else if(encrypted[i] >= 'a' && encrypted[i] <= 'z')
+            decrypted[i] = (encrypted[i] - 'a' - k + 26) % 26 + 'a';
+        else
+            decrypted[i] = encrypted[i];
     }
-    decrypt[1000] = '\0';
+    decrypted[i] = '\0';
 
-    // Display output
-    printf("Plaintext: %.50s...\n", plain);
-    printf("\nCiphertext: %.50s...\n", cipher);
-    printf("\nDecrypted Text: %.50s...\n", decrypt);
-
-    // Frequency table
-    printf("\nAlphabet\tPlaintext\tCiphertext\n");
-
-    for(i = 0; i < 26; i++)
-    {
-        printf("%c\t\t%d\t\t%d\n",
-               'A' + i, pf[i], cf[i]);
-    }
-
-    // Verification
-    if(strcmp(plain, decrypt) == 0)
-        printf("\nEncryption and Decryption Successful!");
-    else
-        printf("\nDecryption Failed!");
+    printf("\nEncrypted Text: %s", encrypted);
+    printf("\nDecrypted Text: %s", decrypted);
 
     return 0;
 }
