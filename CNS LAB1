@@ -1,0 +1,71 @@
+#include <stdio.h>
+#include <string.h>
+
+int main()
+{
+    FILE *fp;
+    char plain[1001], cipher[1001], decrypt[1001];
+    char key[] = "QWERTYUIOPASDFGHJKLZXCVBNM";
+    int pf[26] = {0}, cf[26] = {0};
+    int i, j;
+
+    char sample[] = "HELLOWORLDTHISISACRYPT";
+    for(i = 0; i < 1000; i++)
+        plain[i] = sample[i % strlen(sample)];
+
+    plain[1000] = '\0';
+
+    fp = fopen("plaintext.txt", "w");
+    fprintf(fp, "%s", plain);
+    fclose(fp);
+
+    // Encryption
+    for(i = 0; i < 1000; i++)
+    {
+        cipher[i] = key[plain[i] - 'A'];
+        pf[plain[i] - 'A']++;
+        cf[cipher[i] - 'A']++;
+    }
+    cipher[1000] = '\0';
+
+    // Write ciphertext file
+    fp = fopen("ciphertext.txt", "w");
+    fprintf(fp, "%s", cipher);
+    fclose(fp);
+
+    // Decryption
+    for(i = 0; i < 1000; i++)
+    {
+        for(j = 0; j < 26; j++)
+        {
+            if(cipher[i] == key[j])
+            {
+                decrypt[i] = 'A' + j;
+                break;
+            }
+        }
+    }
+    decrypt[1000] = '\0';
+
+    // Display output
+    printf("Plaintext: %.50s...\n", plain);
+    printf("\nCiphertext: %.50s...\n", cipher);
+    printf("\nDecrypted Text: %.50s...\n", decrypt);
+
+    // Frequency table
+    printf("\nAlphabet\tPlaintext\tCiphertext\n");
+
+    for(i = 0; i < 26; i++)
+    {
+        printf("%c\t\t%d\t\t%d\n",
+               'A' + i, pf[i], cf[i]);
+    }
+
+    // Verification
+    if(strcmp(plain, decrypt) == 0)
+        printf("\nEncryption and Decryption Successful!");
+    else
+        printf("\nDecryption Failed!");
+
+    return 0;
+}
